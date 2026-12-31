@@ -249,7 +249,7 @@ function App() {
       event.preventDefault()
       runCommand(filteredCommands[activeCommand])
     } else if (event.key === 'Tab') {
-      const focusable = event.currentTarget.querySelectorAll('input, button')
+      const focusable = event.currentTarget.querySelectorAll('input:not([disabled]), button:not([disabled]):not([tabindex="-1"])')
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
       if (event.shiftKey && document.activeElement === first) {
@@ -555,6 +555,7 @@ function App() {
                   id={`command-${index}`}
                   role="option"
                   aria-selected={index === activeCommand}
+                  tabIndex={-1}
                   key={command.label}
                   onMouseMove={() => setActiveCommand(index)}
                   onClick={() => runCommand(command)}
