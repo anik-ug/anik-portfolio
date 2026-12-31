@@ -1,151 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Color Hunt Palette
-     #111844 - Deep Navy
-     #4B5694 - Indigo
-     #7288AE - Slate Blue
-     #EAE0CF - Warm Cream
-  */
-
-  --bg: #eae0cf;
-
-  --ink: #111844;
-  --ink-soft: #4b5694;
-
-  --accent: #4b5694;
-  --accent-deep: #111844;
-
-  --border: rgba(17, 24, 68, 0.16);
-
-  --surface: rgba(255, 250, 240, 0.78);
-  --surface-strong: rgba(255, 252, 246, 0.94);
-  --surface-soft: rgba(255, 250, 240, 0.68);
-
-  --surface-border: rgba(17, 24, 68, 0.16);
-  --surface-border-strong: rgba(17, 24, 68, 0.26);
-
-  --surface-glow: rgba(75, 86, 148, 0.18);
-
-  --shadow:
-    rgba(17, 24, 68, 0.18) 0 24px 60px -32px,
-    rgba(17, 24, 68, 0.10) 0 12px 24px -18px;
-
-  --heading: 'Fraunces', Georgia, serif;
-  --sans: 'Manrope', 'Segoe UI', sans-serif;
+  --bg: #08080a;
+  --bg-soft: #0e0e12;
+  --surface: #121218;
+  --ink: #f4f2ec;
+  --ink-soft: #a7a5ad;
+  --ink-faint: #6d6b76;
+  --line: rgba(244, 242, 236, 0.12);
+  --lime: #c6f542;
+  --violet: #9d7bff;
+  --cyan: #54d8ff;
+  --sans: 'Space Grotesk', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-:root[data-theme='dark'] {
-  --bg: #111844;
+* { box-sizing: border-box; }
 
-  --ink: #eae0cf;
-  --ink-soft: #b8c2d6;
-
-  --accent: #7288ae;
-  --accent-deep: #4b5694;
-
-  --border: rgba(234, 224, 207, 0.14);
-
-  --surface: rgba(75, 86, 148, 0.20);
-  --surface-strong: rgba(75, 86, 148, 0.34);
-  --surface-soft: rgba(17, 24, 68, 0.72);
-
-  --surface-border: rgba(114, 136, 174, 0.20);
-  --surface-border-strong: rgba(114, 136, 174, 0.32);
-
-  --surface-glow: rgba(114, 136, 174, 0.16);
-
-  --shadow:
-    rgba(0, 0, 0, 0.38) 0 24px 60px -32px,
-    rgba(0, 0, 0, 0.26) 0 12px 24px -18px;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
   min-width: 320px;
-  font-family: var(--sans);
+  background: var(--bg);
   color: var(--ink);
-
-  background:
-    radial-gradient(
-      circle at top left,
-      color-mix(in srgb, var(--accent) 22%, transparent),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at 85% 12%,
-      color-mix(in srgb, var(--accent-deep) 18%, transparent),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at bottom right,
-      color-mix(in srgb, var(--ink) 10%, transparent),
-      transparent 34%
-    ),
-    var(--bg);
-
+  font-family: var(--sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-body::before {
+/* film grain */
+body::after {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.16;
-
-  background-image:
-    linear-gradient(
-      color-mix(in srgb, var(--ink) 6%, transparent) 1px,
-      transparent 1px
-    );
-
-  background-size: 100% 24px;
-
-  mask-image:
-    linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0.65),
-      transparent 95%
-    );
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-a {
-  color: inherit;
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+::selection { background: var(--lime); color: #0a0f02; }
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
-#root {
-  min-height: 100svh;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--accent) 32%, transparent);
-  color: var(--ink);
-}
-
-h1,
-h2,
-h3,
-p {
-  margin-top: 0;
-}
-
-p {
-  margin-bottom: 0;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

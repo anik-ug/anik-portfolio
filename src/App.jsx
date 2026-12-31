@@ -1,600 +1,408 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
-const featuredProjects = [
+const LINKS = {
+  email: 'anik.kumar.iiitr@gmail.com',
+  github: 'https://github.com/anik-ug',
+  linkedin: 'https://www.linkedin.com/in/anik-kumar-ak1/',
+  codolio: 'https://codolio.com/profile/lupin',
+  resume: '/Anik-Kumar-CV.pdf',
+}
+
+const projects = [
   {
-    title: 'Distributed Task Queue System',
+    index: '01',
+    year: '2026',
+    kind: 'Full-stack · AI product · Live',
+    title: 'AI SEO Rank Tracker',
+    tagline: 'Audit any site. Track every keyword. Let AI tell you what to fix.',
     description:
-      'A backend system for processing tasks asynchronously using RabbitMQ workers. Tasks are stored in MySQL, processed by separate workers, and tracked through their status.',
-    meta: 'Java · Spring Boot · RabbitMQ · MySQL · Docker',
-    image: '/task-queue.svg',
-    link: 'https://github.com/anik-ug/distributed-task-queue-system',
+      'A deployed SEO platform with a React 19 + TypeScript frontend and an Express/MongoDB backend. JWT auth, per-user analysis history, Gemini-powered insights, browser-based site analysis, and scheduled rank checks via Node Cron.',
+    proof: ['Live on Vercel', 'JWT + protected routes', 'Gemini AI insights', 'Scheduled tracking'],
+    stack: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'Gemini API'],
+    flow: ['React UI', 'Express API', 'Gemini + Browserbase', 'MongoDB'],
+    live: 'https://ai-seo-rank-tracker-full-stack.vercel.app/',
+    code: 'https://github.com/anik-ug/AI-SEO-Rank-Tracker-FullStack',
+    accent: 'lime',
   },
   {
-    title: 'Secure Auth',
+    index: '02',
+    year: '2026',
+    kind: 'Backend · Distributed systems',
+    title: 'Distributed Task Queue',
+    tagline: 'Slow work leaves the request path. Failures get handled, not hidden.',
     description:
-      'Authentication and authorization backend with JWT-based security, Spring Security, and protected REST APIs.',
-    meta: 'Java · Spring Boot · Spring Security · JWT',
-    image: '/security-api.svg',
-    link: 'https://github.com/anik-ug/secure-auth',
+      'An asynchronous producer–worker system on RabbitMQ that decouples task submission from execution, with lifecycle state tracked in MySQL and workers that scale horizontally under Docker Compose.',
+    proof: ['Backoff retries', 'Dead-letter queues', 'Idempotency keys', 'Priority + rate limiting'],
+    stack: ['Java', 'Spring Boot', 'RabbitMQ', 'MySQL', 'Docker Compose'],
+    flow: ['REST Producer', 'RabbitMQ', 'Worker pool', 'Retry / DLQ'],
+    code: 'https://github.com/anik-ug/distributed-task-queue-system',
+    accent: 'violet',
   },
   {
-    title: 'Quiz Application',
+    index: '03',
+    year: '2026',
+    kind: 'AI · RAG · Evaluation-first',
+    title: 'AI Customer Support Agent',
+    tagline: 'A RAG agent that knows when to answer — and when to escalate.',
     description:
-      'A Java-based quiz application built to practice object-oriented programming, collections, input handling, and score calculation.',
-    meta: 'Java · OOP · Collections',
-    image: '/portfolio-hero.svg',
-    link: 'https://github.com/anik-ug/quiz-app',
-  },
-  {
-    title: 'Student Management Console',
-    description:
-      'A console application for managing student records with CRUD operations and file-based data persistence.',
-    meta: 'Java · File I/O · CRUD',
-    image: '/portfolio-hero.svg',
-    link: 'https://github.com/anik-ug/student-management-console',
-  },
-]
-
-const quickFacts = [
-  { value: '600+', label: 'DSA problems' },
-  { value: '9', label: 'Public GitHub repos' },
-  { value: '7.81', label: 'CGPA' },
-]
-
-const skillChips = [
-  'Java',
-  'Spring Boot',
-  'REST APIs',
-  'Spring Security',
-  'MySQL',
-  'Docker',
-  'RabbitMQ',
-  'AWS',
-  'Linux',
-  'JPA / Hibernate',
-]
-
-const strengths = [
-  'Java, Spring Boot, REST APIs, Spring Security, and JWT authentication',
-  'Docker, Linux, AWS EC2, S3, IAM, CloudWatch, Prometheus, and Grafana',
-  'MySQL, JPA/Hibernate, SQL, and database design',
-  'Data structures and algorithms with 600+ problems solved',
-]
-
-const contactLinks = [
-  {
-    label: 'Email',
-    value: 'anik.kumar.iiitr@gmail.com',
-    href: 'mailto:anik.kumar.iiitr@gmail.com',
-  },
-  {
-    label: 'GitHub',
-    value: 'github.com/anik-ug',
-    href: 'https://github.com/anik-ug',
-  },
-  {
-    label: 'LinkedIn',
-    value: 'linkedin.com/in/anik-kumar-6a8397287',
-    href: 'https://www.linkedin.com/in/anik-kumar-6a8397287/',
-  },
-]
-
-const education = [
-  {
-    title: 'Indian Institute of Information Technology, Ranchi',
-    meta: 'B.Tech in Electronics & Communication Engineering',
-    time: '2023 – 2027',
-    detail: 'CGPA: 7.81',
+      'Built over a 493 MB Twitter support dataset: reconstructs conversations, classifies intent, retrieves similar resolutions via embeddings, and drafts grounded LLM replies. A rule-based guardrail returns AUTO HANDLE or ESCALATE, with a reason, from intent confidence, retrieval strength, and sensitive-request checks.',
+    proof: ['493 MB real dataset', 'Guardrails with reasons', 'Golden test set', 'No-leakage eval splits'],
+    stack: ['Python', 'Sentence-Transformers', 'scikit-learn', 'OpenAI / Gemini', 'pytest'],
+    flow: ['Intent', 'Retrieval', 'Guardrail gate', 'Reply / Escalate'],
+    code: 'https://github.com/anik-ug/AI-support-agent',
+    accent: 'cyan',
   },
 ]
 
 const experience = [
   {
-    title: 'Software Engineer Intern',
-    meta: 'Sanvro · Remote',
-    time: 'June 2025 – August 2025',
-    detail:
-      'Worked on backend modules for a patient management application using Java, Spring Boot, MySQL, and REST APIs.',
-    bullets: [
-      'Built REST APIs for healthcare-related workflows with validation and authentication.',
-      'Worked on relational database schemas and SQL queries.',
-      'Contributed to backend features used by AI-driven healthcare workflows.',
+    period: 'Apr 2026 — Sep 2026',
+    role: 'Software Engineer Intern',
+    org: 'Maasi (formerly Urban Parents Club) · Remote',
+    stack: 'Node.js · PostgreSQL · Ionic · Firebase · AWS',
+    points: [
+      'Migrated core application data from Firebase to PostgreSQL, preserving data integrity, and re-engineered the Node.js API and service layers onto the new relational schema.',
+      'Built a facial-recognition attendance workflow with securely stored face embeddings for employee verification.',
+      'Shipped geolocation storage with geospatial indexing in PostgreSQL, plus an internal ops platform with a Kanban-style ticket workflow.',
+    ],
+  },
+  {
+    period: 'Jun 2025 — Aug 2025',
+    role: 'Software Engineer Intern',
+    org: 'Sanvro · Remote',
+    stack: 'Java · Spring Boot · MySQL · JPA/Hibernate',
+    points: [
+      'Engineered 10+ REST APIs across 3+ backend modules for Livconnect.ai, an AI healthcare platform deployed across institutions in India.',
+      'Secured the REST layer with request validation, authentication, and centralized exception handling.',
+      'Modelled patient and appointment data in MySQL with 8+ JPA/Hibernate entities; shipped via Git PRs and code reviews.',
     ],
   },
 ]
 
-const highlights = [
+const capabilities = [
   {
-    title: 'Certifications',
-    points: [
-      'AWS Cloud Practitioner Essentials',
-      'OWASP Top 10 — Self Study',
-      'Master Java — Udemy',
-      'Spring Boot — Udemy',
-    ],
+    title: 'Backend & APIs',
+    items: ['Java', 'Spring Boot', 'Node.js', 'Express', 'REST APIs', 'JWT', 'JPA / Hibernate', 'RabbitMQ'],
   },
   {
-    title: 'Achievements',
-    points: [
-      'Top 5% in JEE Main nationwide.',
-      '600+ DSA problems solved on LeetCode and GeeksforGeeks.',
-      'Built backend projects using Spring Boot, RabbitMQ, Docker, and MySQL.',
-    ],
+    title: 'AI & Evaluation',
+    items: ['LLM APIs', 'RAG', 'Embeddings', 'Semantic retrieval', 'Guardrails', 'scikit-learn', 'Golden test sets', 'pytest'],
   },
   {
-    title: 'GitHub',
-    points: [
-      '9 public repositories.',
-      'Projects include distributed-task-queue-system, secure-auth, quiz-app, and student-management-console.',
-      'Regularly building and experimenting with backend technologies.',
-    ],
+    title: 'Data',
+    items: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQL', 'Geospatial indexing', 'Schema design'],
+  },
+  {
+    title: 'Frontend & Cloud',
+    items: ['React', 'TypeScript', 'JavaScript', 'Docker', 'AWS EC2', 'Linux', 'Git', 'Postman'],
   },
 ]
 
-function getInitialTheme() {
-  if (typeof window === 'undefined') {
-    return 'light'
-  }
+const marquee = [
+  'Java', 'Spring Boot', 'React', 'TypeScript', 'Node.js', 'Python',
+  'PostgreSQL', 'RabbitMQ', 'RAG', 'Docker', 'AWS', 'System Design',
+]
 
-  const storedTheme = window.localStorage.getItem('theme')
-
-  if (storedTheme === 'light' || storedTheme === 'dark') {
-    return storedTheme
-  }
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light'
+function Arrow() {
+  return <span aria-hidden="true" className="arrow">↗</span>
 }
 
 function App() {
-  const [theme, setTheme] = useState(getInitialTheme)
+  const [copied, setCopied] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const shellRef = useRef(null)
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    window.localStorage.setItem('theme', theme)
-  }, [theme])
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(max > 0 ? window.scrollY / max : 0)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-  const nextTheme = theme === 'dark' ? 'light' : 'dark'
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal')
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('in')),
+      { threshold: 0.12 },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  const onPointerMove = (event) => {
+    const el = shellRef.current
+    if (!el) return
+    el.style.setProperty('--mx', `${event.clientX}px`)
+    el.style.setProperty('--my', `${event.clientY}px`)
+  }
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(LINKS.email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      window.location.href = `mailto:${LINKS.email}`
+    }
+  }
 
   return (
-    <main className="page-shell">
-      {/* HEADER */}
+    <div className="shell" ref={shellRef} onPointerMove={onPointerMove}>
+      <div className="progress" style={{ transform: `scaleX(${progress})` }} />
+      <div className="cursor-glow" aria-hidden="true" />
 
-      <header className="site-header">
-        <a className="brand" href="#top">
+      <header className="nav">
+        <a className="brand" href="#top" aria-label="Anik Kumar — home">
           <span className="brand-mark">AK</span>
-
-          <span className="brand-copy">
-            <strong>Anik Kumar</strong>
-            <small>Backend Developer</small>
-          </span>
+          <span className="brand-name">Anik Kumar</span>
         </a>
-
-        <nav className="site-nav" aria-label="Primary">
-          <a href="#about">About</a>
-          <a href="#projects">Projects</a>
+        <nav aria-label="Primary">
+          <a href="#work">Work</a>
           <a href="#experience">Experience</a>
+          <a href="#stack">Stack</a>
           <a href="#contact">Contact</a>
         </nav>
-
-        <button
-          className="theme-toggle"
-          type="button"
-          onClick={() => setTheme(nextTheme)}
-          aria-label={`Switch to ${nextTheme} mode`}
-          aria-pressed={theme === 'dark'}
-        >
-          <span className="theme-toggle-track" aria-hidden="true">
-            <span className="theme-toggle-thumb">
-              {theme === 'dark' ? '🌙' : '☀️'}
-            </span>
-          </span>
-
-          <span className="theme-toggle-copy">
-            <span className="theme-toggle-label">Theme</span>
-            <strong>
-              {theme === 'dark' ? 'Dark mode' : 'Light mode'}
-            </strong>
-          </span>
-        </button>
+        <a className="nav-cta" href={LINKS.resume} download>
+          Résumé <Arrow />
+        </a>
       </header>
 
-      {/* HERO */}
+      <main id="top">
+        {/* ---------- HERO ---------- */}
+        <section className="hero">
+          <div className="hero-meta reveal in">
+            <span className="status"><span className="dot" /> Open to SDE &amp; Product internships</span>
+            <span>Ranchi, India · Ready to relocate</span>
+            <span>IIIT Ranchi · B.Tech ’27</span>
+          </div>
 
-      <section className="hero-panel" id="top">
-        <div className="eyebrow">
-          Java · Spring Boot · Backend
-        </div>
+          <h1 className="hero-title">
+            <span className="line">ANIK</span>
+            <span className="line outline">KUMAR<span className="period">.</span></span>
+          </h1>
 
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <div className="hero-topline">
-              <span className="status-pill">
-                Open to opportunities
-              </span>
-
-              <span className="hero-location">
-                IIIT Ranchi · India
-              </span>
-            </div>
-
-            <p className="intro">
-              Hi, I'm Anik.
+          <div className="hero-bottom">
+            <p className="hero-lede">
+              Software engineer who builds <em>reliable</em> backends and
+              LLM-powered products — retries, dead-letter queues, idempotency
+              and evaluation built in, not bolted on.
             </p>
-
-            <h1>
-              I build backend applications with Java and Spring Boot.
-            </h1>
-
-            <p className="lede">
-              I'm a pre-final year student at IIIT Ranchi interested
-              in backend development, system design, and building
-              things that work reliably in the real world.
-            </p>
-
             <div className="hero-actions">
-              <a
-                className="button button-primary"
-                href="#projects"
-              >
-                See my projects
-              </a>
-
-              <a
-                className="button button-secondary"
-                href="/Anik-Kumar-CV.pdf"
-                download
-              >
-                Download CV
-              </a>
-
-              <a
-                className="button button-secondary"
-                href="#contact"
-              >
-                Get in touch
-              </a>
-            </div>
-
-            <div
-              className="hero-chips"
-              aria-label="Technologies"
-            >
-              {skillChips.map((skill) => (
-                <span className="chip" key={skill}>
-                  {skill}
-                </span>
-              ))}
+              <a className="btn btn-solid" href="#work">See the work <Arrow /></a>
+              <a className="btn btn-ghost" href={`mailto:${LINKS.email}`}>Get in touch</a>
             </div>
           </div>
 
-          {/* HERO CARD */}
-
-          <aside
-            className="hero-card"
-            aria-label="Profile highlights"
-          >
-            <div className="hero-visual-frame">
-              <img
-                className="hero-visual"
-                src="/portfolio-hero.svg"
-                alt="Anik Kumar portfolio"
-              />
+          <div className="bento reveal">
+            <div className="tile tile-wide">
+              <span className="tile-num">2</span>
+              <span className="tile-label">Software engineering internships — healthcare AI &amp; consumer platforms</span>
             </div>
-
-            <div className="hero-card-header">
-              <p className="project-meta">
-                A few numbers
-              </p>
-
-              <h2>
-                Things I've been working on.
-              </h2>
+            <div className="tile">
+              <span className="tile-num">650+</span>
+              <span className="tile-label">DSA problems solved</span>
             </div>
+            <div className="tile">
+              <span className="tile-num">Knight</span>
+              <span className="tile-label">LeetCode · top 5% globally</span>
+            </div>
+            <div className="tile">
+              <span className="tile-num">10+</span>
+              <span className="tile-label">Production REST APIs shipped</span>
+            </div>
+            <div className="tile">
+              <span className="tile-num">493 MB</span>
+              <span className="tile-label">Real support data behind my RAG agent</span>
+            </div>
+            <div className="tile tile-accent tile-wide">
+              <span className="tile-num">2027</span>
+              <span className="tile-label">Graduating May 2027 · can start immediately, full-time</span>
+            </div>
+          </div>
+        </section>
 
-            <div className="stat-grid">
-              {quickFacts.map((fact) => (
-                <div className="stat" key={fact.label}>
-                  <span className="stat-value">
-                    {fact.value}
-                  </span>
+        {/* ---------- MARQUEE ---------- */}
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            {[...marquee, ...marquee].map((item, i) => (
+              <span key={i}>{item}<i>✦</i></span>
+            ))}
+          </div>
+        </div>
 
-                  <span className="stat-label">
-                    {fact.label}
-                  </span>
+        {/* ---------- WORK ---------- */}
+        <section className="section" id="work">
+          <div className="section-head reveal">
+            <p className="kicker">01 — Selected work</p>
+            <h2>Proof, not <em>promises.</em></h2>
+            <p className="section-sub">
+              Three systems, three different hard problems: a live AI product,
+              a reliability-first distributed backend, and an evaluation-first
+              RAG agent.
+            </p>
+          </div>
+
+          <div className="projects">
+            {projects.map((project) => (
+              <article className={`project accent-${project.accent} reveal`} key={project.title}>
+                <div className="project-visual" aria-hidden="true">
+                  <div className="visual-top">
+                    <span>{project.index}</span>
+                    <span>{project.year}</span>
+                  </div>
+                  <div className="flow">
+                    {project.flow.map((node, i) => (
+                      <span className="flow-step" key={node}>
+                        <span className="flow-node">{node}</span>
+                        {i < project.flow.length - 1 && <span className="flow-arrow">→</span>}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="visual-grid" />
                 </div>
-              ))}
-            </div>
 
-            <div className="hero-note">
-              Currently learning more about distributed systems,
-              cloud deployment, and backend architecture.
-            </div>
-          </aside>
-        </div>
-      </section>
+                <div className="project-body">
+                  <p className="project-kind">{project.kind}</p>
+                  <h3>{project.title}</h3>
+                  <p className="project-tagline">{project.tagline}</p>
+                  <p className="project-desc">{project.description}</p>
 
-      {/* ABOUT */}
+                  <ul className="proof">
+                    {project.proof.map((item) => <li key={item}>{item}</li>)}
+                  </ul>
 
-      <section className="section two-column" id="about">
-        <div>
-          <p className="section-label">
-            About me
-          </p>
+                  <div className="chips">
+                    {project.stack.map((item) => <span key={item}>{item}</span>)}
+                  </div>
 
-          <h2>
-            I'm interested in backend engineering and solving
-            practical problems.
-          </h2>
-        </div>
-
-        <div className="section-copy">
-          <p>
-            I'm pursuing a B.Tech in Electronics & Communication
-            Engineering at IIIT Ranchi. Most of my recent work has
-            been around Java, Spring Boot, REST APIs, databases,
-            and authentication.
-          </p>
-
-          <p>
-            Outside of projects, I spend a lot of time solving DSA
-            problems and learning how backend systems work — from
-            database design and APIs to queues, Docker, and cloud
-            deployment.
-          </p>
-        </div>
-      </section>
-
-      {/* PROJECTS */}
-
-      <section className="section" id="projects">
-        <div className="section-heading">
-          <p className="section-label">
-            Projects
-          </p>
-
-          <h2>
-            Some things I've built.
-          </h2>
-        </div>
-
-        <div className="project-grid">
-          {featuredProjects.map((project) => (
-            <article
-              className="project-card"
-              key={project.title}
-            >
-              <div className="project-image-frame">
-                <img
-                  className="project-image"
-                  src={project.image}
-                  alt=""
-                  aria-hidden="true"
-                />
-              </div>
-
-              <p className="project-meta">
-                {project.meta}
-              </p>
-
-              <h3>
-                {project.title}
-              </h3>
-
-              <p>
-                {project.description}
-              </p>
-
-              <a
-                className="project-link"
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-              >
-                View project <span>↗</span>
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* EXPERIENCE */}
-
-      <section
-        className="section"
-        id="experience"
-      >
-        <div className="section-heading">
-          <p className="section-label">
-            Experience & Education
-          </p>
-
-          <h2>
-            Where I've studied and worked.
-          </h2>
-        </div>
-
-        <div className="timeline-grid">
-          {education.map((item) => (
-            <article
-              className="timeline-card"
-              key={item.title}
-            >
-              <p className="project-meta">
-                Education
-              </p>
-
-              <h3>
-                {item.title}
-              </h3>
-
-              <p>
-                {item.meta}
-              </p>
-
-              <p className="timeline-time">
-                {item.time}
-              </p>
-
-              <p>
-                {item.detail}
-              </p>
-            </article>
-          ))}
-
-          {experience.map((item) => (
-            <article
-              className="timeline-card"
-              key={item.title}
-            >
-              <p className="project-meta">
-                Experience
-              </p>
-
-              <h3>
-                {item.title}
-              </h3>
-
-              <p>
-                {item.meta}
-              </p>
-
-              <p className="timeline-time">
-                {item.time}
-              </p>
-
-              <p>
-                {item.detail}
-              </p>
-
-              <ul className="bullet-list">
-                {item.bullets.map((bullet) => (
-                  <li key={bullet}>
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* HIGHLIGHTS */}
-
-      <section className="section">
-        <div className="section-heading">
-          <p className="section-label">
-            More about me
-          </p>
-
-          <h2>
-            A few other things worth mentioning.
-          </h2>
-        </div>
-
-        <div className="project-grid project-grid-alt">
-          {highlights.map((item) => (
-            <article
-              className="project-card"
-              key={item.title}
-            >
-              <p className="project-meta">
-                {item.title}
-              </p>
-
-              <h3>
-                {item.title}
-              </h3>
-
-              <ul className="bullet-list">
-                {item.points.map((point) => (
-                  <li key={point}>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* SKILLS + CONTACT */}
-
-      <section className="section split-panel">
-        <div className="skills-card">
-          <p className="section-label">
-            Tech stack
-          </p>
-
-          <h2>
-            Tools I work with.
-          </h2>
-
-          <ul className="bullet-list">
-            {strengths.map((item) => (
-              <li key={item}>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
-          className="contact-card"
-          id="contact"
-        >
-          <p className="section-label">
-            Contact
-          </p>
-
-          <h2>
-            Want to talk about a project or opportunity?
-          </h2>
-
-          <div className="contact-links">
-            {contactLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={
-                  link.label === 'Email'
-                    ? undefined
-                    : '_blank'
-                }
-                rel={
-                  link.label === 'Email'
-                    ? undefined
-                    : 'noreferrer'
-                }
-              >
-                <span>
-                  {link.label}
-                </span>
-
-                <strong>
-                  {link.value}
-                </strong>
-              </a>
+                  <div className="project-links">
+                    {project.live && (
+                      <a className="btn btn-solid btn-small" href={project.live} target="_blank" rel="noreferrer">
+                        Live demo <Arrow />
+                      </a>
+                    )}
+                    <a className="btn btn-ghost btn-small" href={project.code} target="_blank" rel="noreferrer">
+                      View code <Arrow />
+                    </a>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* FOOTER */}
+          <p className="more-work reveal">
+            More experiments, systems and half-finished brilliance on{' '}
+            <a href={LINKS.github} target="_blank" rel="noreferrer">GitHub <Arrow /></a>
+          </p>
+        </section>
 
-      <footer className="site-footer">
-        <p>
-          Built by Anik Kumar · Java, Spring Boot & a lot of
-          debugging.
-        </p>
+        {/* ---------- EXPERIENCE ---------- */}
+        <section className="section" id="experience">
+          <div className="section-head reveal">
+            <p className="kicker">02 — Experience</p>
+            <h2>Shipped in the <em>real world.</em></h2>
+          </div>
 
-        <a href="#top">
-          Back to top
-        </a>
+          <div className="timeline">
+            {experience.map((job) => (
+              <article className="job reveal" key={job.org}>
+                <div className="job-meta">
+                  <span className="job-period">{job.period}</span>
+                  <span className="job-stack">{job.stack}</span>
+                </div>
+                <div className="job-body">
+                  <h3>{job.role}</h3>
+                  <p className="job-org">{job.org}</p>
+                  <ul>
+                    {job.points.map((point) => <li key={point}>{point}</li>)}
+                  </ul>
+                </div>
+              </article>
+            ))}
+
+            <article className="job reveal">
+              <div className="job-meta">
+                <span className="job-period">2023 — 2027</span>
+                <span className="job-stack">CGPA 7.81 · Latest SGPA 8.39</span>
+              </div>
+              <div className="job-body">
+                <h3>B.Tech, Electronics &amp; Communication Engineering</h3>
+                <p className="job-org">Indian Institute of Information Technology, Ranchi</p>
+                <ul>
+                  <li>Qualified JEE Advanced twice; ranked among the top 5% of candidates nationwide in JEE Main.</li>
+                  <li>Certifications: AWS Cloud Practitioner Essentials, System Design (LLD + HLD), Java &amp; Spring Boot 3.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* ---------- STACK ---------- */}
+        <section className="section" id="stack">
+          <div className="section-head reveal">
+            <p className="kicker">03 — Capabilities</p>
+            <h2>The <em>toolkit.</em></h2>
+          </div>
+
+          <div className="cap-grid">
+            {capabilities.map((group, i) => (
+              <article className="cap reveal" key={group.title} style={{ '--delay': `${i * 70}ms` }}>
+                <span className="cap-index">0{i + 1}</span>
+                <h3>{group.title}</h3>
+                <div className="chips">
+                  {group.items.map((item) => <span key={item}>{item}</span>)}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="principles reveal">
+            <p><strong>How I build:</strong> reliability first, evaluation before
+            opinions, and systems that explain themselves when they fail.
+            DSA, system design (LLD + HLD), OOP, DBMS, OS and networks are the
+            fundamentals underneath all of it.</p>
+          </div>
+        </section>
+
+        {/* ---------- CONTACT ---------- */}
+        <section className="contact" id="contact">
+          <p className="kicker reveal">04 — Contact</p>
+          <h2 className="contact-title reveal">
+            LET’S<br /><span className="outline">BUILD</span><span className="period">.</span>
+          </h2>
+          <p className="contact-sub reveal">
+            Looking for an SDE or Product intern who can start immediately and
+            ship from week one? My inbox is open.
+          </p>
+
+          <div className="contact-actions reveal">
+            <a className="btn btn-solid btn-big" href={`mailto:${LINKS.email}`}>
+              {LINKS.email} <Arrow />
+            </a>
+            <button className="btn btn-ghost btn-big" type="button" onClick={copyEmail}>
+              {copied ? 'Copied ✓' : 'Copy email'}
+            </button>
+          </div>
+
+          <div className="socials reveal">
+            <a href={LINKS.github} target="_blank" rel="noreferrer">GitHub <Arrow /></a>
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn <Arrow /></a>
+            <a href={LINKS.codolio} target="_blank" rel="noreferrer">Codolio <Arrow /></a>
+            <a href={LINKS.resume} download>Résumé <Arrow /></a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <span>© 2026 Anik Kumar</span>
+        <span>Built with React + Vite · Deployed on Vercel</span>
+        <a href="#top">Back to top ↑</a>
       </footer>
-    </main>
+    </div>
   )
 }
 
