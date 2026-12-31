@@ -9,6 +9,25 @@ const LINKS = {
   resume: '/Anik-Kumar-CV.pdf',
 }
 
+const COMMANDS = [
+  { label: 'Go to Work', detail: 'Selected projects', type: 'section', value: 'work' },
+  { label: 'Go to Experience', detail: 'Work and education history', type: 'section', value: 'experience' },
+  { label: 'Go to Stack', detail: 'Skills and capabilities', type: 'section', value: 'stack' },
+  { label: 'Go to Contact', detail: 'Get in touch', type: 'section', value: 'contact' },
+  { label: 'Open GitHub', detail: 'github.com/anik-ug', type: 'external', value: LINKS.github },
+  { label: 'Open LinkedIn', detail: 'linkedin.com/in/anik-kumar-ak1', type: 'external', value: LINKS.linkedin },
+  { label: 'Open Codolio', detail: 'codolio.com/profile/lupin', type: 'external', value: LINKS.codolio },
+  {
+    label: 'Open AI SEO Rank Tracker demo',
+    detail: 'Live project on Vercel',
+    type: 'external',
+    value: 'https://ai-seo-rank-tracker-full-stack.vercel.app/',
+  },
+  { label: 'Download résumé', detail: 'Anik-Kumar-CV.pdf', type: 'resume', value: LINKS.resume },
+  { label: 'Copy email address', detail: LINKS.email, type: 'copy' },
+  { label: 'Email Anik', detail: LINKS.email, type: 'email', value: `mailto:${LINKS.email}` },
+]
+
 const projects = [
   {
     index: '01',
@@ -111,7 +130,24 @@ function Arrow() {
 function App() {
   const [copied, setCopied] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [paletteQuery, setPaletteQuery] = useState('')
+  const [activeCommand, setActiveCommand] = useState(0)
   const shellRef = useRef(null)
+  const paletteInputRef = useRef(null)
+  const restoreFocusRef = useRef(null)
+  const filteredCommands = COMMANDS.filter((command) =>
+    `${command.label} ${command.detail}`.toLowerCase().includes(paletteQuery.trim().toLowerCase()),
+  )
+
+  const openPalette = () => {
+    restoreFocusRef.current = document.activeElement
+    setPaletteQuery('')
+    setActiveCommand(0)
+    setPaletteOpen(true)
+  }
+
+  const closePalette = () => setPaletteOpen(false)
 
   useEffect(() => {
     const onScroll = () => {
@@ -122,6 +158,37 @@ function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        restoreFocusRef.current = document.activeElement
+        setPaletteQuery('')
+        setActiveCommand(0)
+        setPaletteOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  useEffect(() => {
+    if (!paletteOpen) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    paletteInputRef.current?.focus()
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      if (restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus()
+    }
+  }, [paletteOpen])
+
+  useEffect(() => {
+    setActiveCommand(0)
+  }, [paletteQuery])
 
   useEffect(() => {
     const els = document.querySelectorAll('.reveal')
@@ -150,11 +217,57 @@ function App() {
     }
   }
 
+  const runCommand = (command) => {
+    if (command.type === 'section') {
+      window.location.hash = command.value
+    } else if (command.type === 'external') {
+      window.open(command.value, '_blank', 'noopener,noreferrer')
+    } else if (command.type === 'resume') {
+      const link = document.createElement('a')
+      link.href = command.value
+      link.download = ''
+      link.click()
+    } else if (command.type === 'copy') {
+      copyEmail()
+    } else if (command.type === 'email') {
+      window.location.href = command.value
+    }
+    closePalette()
+  }
+
+  const onPaletteKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closePalette()
+    } else if (event.key === 'ArrowDown' && filteredCommands.length) {
+      event.preventDefault()
+      setActiveCommand((index) => (index + 1) % filteredCommands.length)
+    } else if (event.key === 'ArrowUp' && filteredCommands.length) {
+      event.preventDefault()
+      setActiveCommand((index) => (index - 1 + filteredCommands.length) % filteredCommands.length)
+    } else if (event.key === 'Enter' && filteredCommands[activeCommand]) {
+      event.preventDefault()
+      runCommand(filteredCommands[activeCommand])
+    } else if (event.key === 'Tab') {
+      const focusable = event.currentTarget.querySelectorAll('input, button')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+  }
+
   return (
     <div className="shell" ref={shellRef} onPointerMove={onPointerMove}>
       <div className="progress" style={{ transform: `scaleX(${progress})` }} />
       <div className="cursor-glow" aria-hidden="true" />
 
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="nav">
         <a className="brand" href="#top" aria-label="Anik Kumar — home">
           <span className="brand-mark">AK</span>
@@ -166,12 +279,15 @@ function App() {
           <a href="#stack">Stack</a>
           <a href="#contact">Contact</a>
         </nav>
+        <button className="palette-trigger" type="button" onClick={openPalette} aria-label="Open command palette (⌘K)">
+          <span aria-hidden="true">⌘K</span>
+        </button>
         <a className="nav-cta" href={LINKS.resume} download>
           Résumé <Arrow />
         </a>
       </header>
 
-      <main id="top">
+      <main id="main-content">
         {/* ---------- HERO ---------- */}
         <section className="hero">
           <div className="hero-meta reveal in">
@@ -402,6 +518,56 @@ function App() {
         <span>Built with React + Vite · Deployed on Vercel</span>
         <a href="#top">Back to top ↑</a>
       </footer>
+
+      {paletteOpen && (
+        <div className="command-backdrop" onMouseDown={(event) => event.target === event.currentTarget && closePalette()}>
+          <section
+            className="command-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="command-title"
+            onKeyDown={onPaletteKeyDown}
+          >
+            <div className="command-heading">
+              <h2 id="command-title">Command palette</h2>
+              <button type="button" className="command-close" onClick={closePalette} aria-label="Close command palette">Esc</button>
+            </div>
+            <label className="visually-hidden" htmlFor="command-search">Search commands</label>
+            <input
+              ref={paletteInputRef}
+              id="command-search"
+              className="command-search"
+              type="search"
+              placeholder="Search pages and actions…"
+              value={paletteQuery}
+              onChange={(event) => setPaletteQuery(event.target.value)}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="command-list"
+              aria-expanded="true"
+              aria-activedescendant={filteredCommands[activeCommand] ? `command-${activeCommand}` : undefined}
+            />
+            <div className="command-results" id="command-list" role="listbox" aria-label="Available actions">
+              {filteredCommands.length ? filteredCommands.map((command, index) => (
+                <button
+                  type="button"
+                  className={`command-option${index === activeCommand ? ' is-active' : ''}`}
+                  id={`command-${index}`}
+                  role="option"
+                  aria-selected={index === activeCommand}
+                  key={command.label}
+                  onMouseMove={() => setActiveCommand(index)}
+                  onClick={() => runCommand(command)}
+                >
+                  <span>{command.label}</span>
+                  <small>{command.detail}</small>
+                </button>
+              )) : <p className="command-empty" role="status">No matching actions.</p>}
+            </div>
+            <p className="command-hint"><kbd>↑</kbd><kbd>↓</kbd> navigate <kbd>↵</kbd> select <kbd>esc</kbd> close</p>
+          </section>
+        </div>
+      )}
     </div>
   )
 }
