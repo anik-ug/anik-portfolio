@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://anik-portfolio-dusky.vercel.app/sitemap.xml

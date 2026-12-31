@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Anik Kumar — Software Engineer</title>
+  <desc id="description">Anik Kumar. Software Engineer building reliable backends and LLM-powered products.</desc>
+  <rect width="1200" height="630" fill="#08080a"/>
+  <path d="M0 520h1200" stroke="#26262b" stroke-width="2"/>
+  <circle cx="92" cy="94" r="10" fill="#c6f542"/>
+  <text x="120" y="106" fill="#f4f2ec" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">ANIK KUMAR</text>
+  <text x="88" y="350" fill="#f4f2ec" font-family="Arial, sans-serif" font-size="128" font-weight="700" letter-spacing="-8">ANIK</text>
+  <text x="88" y="470" fill="none" stroke="#f4f2ec" stroke-width="2" font-family="Arial, sans-serif" font-size="128" font-weight="700" letter-spacing="-8">KUMAR<tspan fill="#c6f542" stroke="none">.</tspan></text>
+  <text x="92" y="575" fill="#a7a5ad" font-family="Arial, sans-serif" font-size="22" letter-spacing="1">SOFTWARE ENGINEER · RELIABLE BACKENDS · LLM-POWERED PRODUCTS</text>
+</svg>

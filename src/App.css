@@ -29,6 +29,134 @@
 
 main, .footer { position: relative; z-index: 2; }
 
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 110;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #0a0f02;
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: translateY(0); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.command-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: start center;
+  padding: max(12vh, 72px) 16px 24px;
+  background: rgba(3, 3, 5, 0.72);
+  backdrop-filter: blur(12px);
+}
+.command-dialog {
+  width: min(620px, 100%);
+  max-height: min(680px, 76vh);
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(14, 14, 18, 0.97);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.6);
+}
+.command-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.command-heading h2 {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+.command-close {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-faint);
+  font: 0.75rem var(--mono);
+}
+.command-search {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: 0;
+  background: #08080a;
+  color: var(--ink);
+  font: 1rem var(--sans);
+}
+.command-search:focus { border-color: var(--lime); }
+.command-search::placeholder { color: var(--ink-faint); }
+.command-results {
+  display: grid;
+  gap: 5px;
+  max-height: min(440px, 52vh);
+  overflow-y: auto;
+  margin-top: 12px;
+}
+.command-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: 500 0.95rem var(--sans);
+  cursor: pointer;
+}
+.command-option small {
+  color: var(--ink-faint);
+  font: 0.72rem var(--mono);
+  text-align: right;
+}
+.command-option:hover, .command-option.is-active {
+  border-color: rgba(198, 245, 66, 0.24);
+  background: rgba(198, 245, 66, 0.08);
+}
+.command-option.is-active { color: var(--lime); }
+.command-empty { padding: 20px 12px; color: var(--ink-faint); }
+.command-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: var(--ink-faint);
+  font: 0.68rem var(--mono);
+}
+.command-hint kbd {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink-soft);
+  font: inherit;
+}
+
 /* ---------- reveal ---------- */
 .reveal {
   opacity: 0;
@@ -90,6 +218,18 @@ main, .footer { position: relative; z-index: 2; }
   transition: background 0.2s, transform 0.2s;
 }
 .nav-cta:hover { background: var(--lime); transform: translateY(-1px); }
+
+.palette-trigger {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 0.78rem var(--mono);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.palette-trigger:hover { color: var(--lime); border-color: var(--lime); background: rgba(198, 245, 66, 0.06); }
 
 .arrow { display: inline-block; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 a:hover .arrow, button:hover .arrow { transform: translate(2px, -2px); }
@@ -549,6 +689,13 @@ a:hover .arrow, button:hover .arrow { transform: translate(2px, -2px); }
 @media (max-width: 640px) {
   .nav nav { display: none; }
   .brand-name { display: none; }
+  .nav { gap: 8px; padding-left: 10px; }
+  .palette-trigger { margin-left: auto; }
+  .command-backdrop { padding-top: 8vh; }
+  .command-dialog { padding: 14px; border-radius: 18px; }
+  .command-option { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .command-option small { text-align: left; }
+  .command-hint { flex-wrap: wrap; }
   .hero, .section, .contact, .footer { width: calc(100% - 32px); }
   .hero { padding-top: 118px; }
   .hero-title { font-size: clamp(3.6rem, 19vw, 5.5rem); }

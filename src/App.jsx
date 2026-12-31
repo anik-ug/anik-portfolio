@@ -269,7 +269,7 @@ function App() {
 
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="nav">
-        <a className="brand" href="#top" aria-label="Anik Kumar — home">
+        <a className="brand" href="#main-content" aria-label="Anik Kumar — home">
           <span className="brand-mark">AK</span>
           <span className="brand-name">Anik Kumar</span>
         </a>
@@ -516,7 +516,7 @@ function App() {
       <footer className="footer">
         <span>© 2026 Anik Kumar</span>
         <span>Built with React + Vite · Deployed on Vercel</span>
-        <a href="#top">Back to top ↑</a>
+        <a href="#main-content">Back to top ↑</a>
       </footer>
 
       {paletteOpen && (
